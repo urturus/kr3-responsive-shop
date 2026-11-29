@@ -1,40 +1,23 @@
-
-const dialog = document.getElementById("orderDialog");
-const form = document.getElementById("orderForm");
-const closeButton = document.getElementById("closeDialog");
-const selectedProduct = document.getElementById("selectedProduct");
-const formMessage = document.getElementById("formMessage");
-
-document.querySelectorAll(".order-button").forEach(button => {
-    button.addEventListener("click", () => {
-        form.reset();
-        formMessage.textContent = "";
-
-        selectedProduct.value = button.dataset.product;
-        document.getElementById("orderTopic").value = "order";
-
-        dialog.showModal();
-    });
-});
-
-closeButton.addEventListener("click", () => {
-    dialog.close();
-});
-
-dialog.addEventListener("click", event => {
-    if (event.target === dialog) {
-        dialog.close();
+document.documentElement.classList.add("js-enabled");
+const menuButton = document.querySelector(".menu-toggle");
+const menu = document.querySelector("#mainNavbar");
+if (menuButton && menu) {
+  menuButton.addEventListener("click", () => {
+    const open = menuButton.getAttribute("aria-expanded") !== "true";
+    menuButton.setAttribute("aria-expanded", String(open));
+    menu.classList.toggle("is-open", open);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && menu.classList.contains("is-open")) {
+      menu.classList.remove("is-open");
+      menuButton.setAttribute("aria-expanded", "false");
+      menuButton.focus();
     }
-});
-
-form.addEventListener("submit", event => {
-    event.preventDefault();
-
-    if (!form.checkValidity()) {
-        form.reportValidity();
-        return;
-    }
-
-    formMessage.textContent = "Форма успешно отправлена!";
-    form.reset();
-});
+  });
+}
+const orderForm = document.querySelector("main form[data-validate]");
+if (orderForm) {
+  const id = new URLSearchParams(location.search).get("product");
+  if (id && [...orderForm.elements.product.options].some((o) => o.value === id))
+    orderForm.elements.product.value = id;
+}
